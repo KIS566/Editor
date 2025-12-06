@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeShalaByKMFL - Python Only Editor</title>
+<script src="https://cdn.jsdelivr.net/npm/brython@3.11.1/brython.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 1400px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        height: 95vh;
+    }
+
+    /* Header */
+    .header {
+        background: linear-gradient(90deg, #4f46e5, #7c3aed);
+        color: white;
+        padding: 20px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .logo-icon {
+        font-size: 28px;
+        background: white;
+        color: #4f46e5;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .logo-text {
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .logo-subtext {
+        font-size: 14px;
+        opacity: 0.9;
+    }
+
+    .status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 8px 16px;
+        border-radius: 30px;
+        font-size: 14px;
+    }
+
+    .status-dot {
+        width: 10px;
+        height: 10px;
+        background: #10b981;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    /* Main Content */
+    .main-content {
+        display: flex;
+        flex: 1;
+        padding: 20px;
+        gap: 20px;
+        min-height: 0;
+    }
+
+    /* Side Panel */
+    .side-panel {
+        width: 280px;
+        background: #f8fafc;
+        border-radius: 15px;
+        padding: 25px;
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+        flex-shrink: 0;
+        overflow-y: auto;
+    }
+
+    .panel-title {
+        color: #4f46e5;
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .panel-title i {
+        font-size: 20px;
+    }
+
+    .quick-templates {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .template-btn {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 15px;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.3s;
+        color: #475569;
+        font-weight: 500;
+    }
+
+    .template-btn:hover {
+        border-color: #4f46e5;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(79, 70, 229, 0.1);
+    }
+
+    .template-btn i {
+        margin-right: 10px;
+        color: #4f46e5;
+    }
+
+    .features-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #64748b;
+        font-size: 15px;
+    }
+
+    .feature-item i {
+        color: #10b981;
+        width: 20px;
+    }
+
+    /* Editor Section */
+    .editor-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-height: 0;
+    }
+
+    .editor-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f8fafc;
+        padding: 15px 20px;
+        border-radius: 15px;
+        flex-shrink: 0;
+    }
+
+    .editor-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #4f46e5;
+        font-weight: 600;
+        font-size: 18px;
+    }
+
+    .editor-title i {
+        font-size: 22px;
+    }
+
+    .controls {
+        display: flex;
+        gap: 15px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+        font-size: 15px;
+    }
+
+    .btn-run {
+        background: linear-gradient(90deg, #4f46e5, #7c3aed);
+        color: white;
+    }
+
+    .btn-run:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-clear {
+        background: #f1f5f9;
+        color: #475569;
+        border: 2px solid #e2e8f0;
+    }
+
+    .btn-clear:hover {
+        background: #f8fafc;
+        border-color: #475569;
+    }
+
+    .btn-save {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-save:hover {
+        background: #0da271;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Code Editor - BIGGER SIZE */
+    .code-container {
+        flex: 1;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        position: relative;
+        min-height: 300px;
+    }
+
+    #editor {
+        width: 100%;
+        height: 100%;
+        padding: 25px;
+        font-size: 17px;
+        line-height: 1.7;
+        border: none;
+        background: #1e293b;
+        color: #e2e8f0;
+        resize: none;
+        outline: none;
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        tab-size: 4;
+    }
+
+    #editor::placeholder {
+        color: #94a3b8;
+        font-size: 16px;
+    }
+
+    /* Output Section - BIGGER SIZE */
+    .output-section {
+        height: 40%;
+        display: flex;
+        flex-direction: column;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        flex-shrink: 0;
+        min-height: 250px;
+    }
+
+    .output-header {
+        background: #f8fafc;
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .output-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #4f46e5;
+        font-weight: 600;
+        font-size: 18px;
+    }
+
+    .output-title i {
+        font-size: 22px;
+    }
+
+    #output {
+        flex: 1;
+        padding: 25px;
+        background: #1e293b;
+        color: #e2e8f0;
+        border: none;
+        resize: none;
+        outline: none;
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        font-size: 16px;
+        line-height: 1.7;
+        overflow-y: auto;
+    }
+
+    /* Footer */
+    .footer {
+        background: #f8fafc;
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #64748b;
+        font-size: 14px;
+        border-top: 2px solid #e2e8f0;
+        flex-shrink: 0;
+    }
+
+    .stats {
+        display: flex;
+        gap: 20px;
+    }
+
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .main-content {
+            flex-direction: column;
+        }
+        
+        .side-panel {
+            width: 100%;
+            max-height: 200px;
+        }
+        
+        .container {
+            height: auto;
+            min-height: 95vh;
+        }
+        
+        .output-section {
+            height: 300px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .header {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+        
+        .controls {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .footer {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+        
+        .stats {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        #editor {
+            font-size: 16px;
+            padding: 20px;
+        }
+        
+        #output {
+            font-size: 15px;
+            padding: 20px;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-code"></i>
+            </div>
+            <div>
+                <div class="logo-text">CodeShalaByKMFL</div>
+                <div class="logo-subtext">Python Code Editor</div>
+            </div>
+        </div>
+        <div class="status">
+            <div class="status-dot"></div>
+            <span>Python 3.11 Ready</span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Side Panel -->
+        <div class="side-panel">
+            <div>
+                <div class="panel-title">
+                    <i class="fas fa-bolt"></i>
+                    Quick Templates
+                </div>
+                <div class="quick-templates">
+                    <button class="template-btn" onclick="loadTemplate('hello')">
+                        <i class="fas fa-hand-wave"></i>
+                        Hello World
+                    </button>
+                    <button class="template-btn" onclick="loadTemplate('calculator')">
+                        <i class="fas fa-calculator"></i>
+                        Simple Calculator
+                    </button>
+                    <button class="template-btn" onclick="loadTemplate('fibonacci')">
+                        <i class="fas fa-infinity"></i>
+                        Fibonacci Series
+                    </button>
+                    <button class="template-btn" onclick="loadTemplate('sorting')">
+                        <i class="fas fa-sort-amount-up"></i>
+                        Sorting Algorithm
+                    </button>
+                    <button class="template-btn" onclick="loadTemplate('graphics')">
+                        <i class="fas fa-chart-line"></i>
+                        Data Visualization
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <div class="panel-title">
+                    <i class="fas fa-star"></i>
+                    Editor Features
+                </div>
+                <div class="features-list">
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>Python 3.11 Support</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>Code Templates</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>Save Code Locally</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>Real-time Output</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>Clean Interface</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Editor Section -->
+        <div class="editor-section">
+            <div class="editor-header">
+                <div class="editor-title">
+                    <i class="fas fa-file-code"></i>
+                    Python Editor
+                </div>
+                <div class="controls">
+                    <button class="btn btn-save" onclick="saveCode()">
+                        <i class="fas fa-save"></i>
+                        Save
+                    </button>
+                    <button class="btn btn-clear" onclick="clearEditor()">
+                        <i class="fas fa-trash"></i>
+                        Clear
+                    </button>
+                    <button class="btn btn-run" onclick="runPython()">
+                        <i class="fas fa-play"></i>
+                        Run Python
+                    </button>
+                </div>
+            </div>
+
+            <div class="code-container">
+                <textarea id="editor" spellcheck="false" placeholder="# Welcome to CodeShala Python Editor!
+# Type your Python code here and click 'Run Python'
+# This editor has larger text areas for better visibility
+
+# Example: Simple Calculator
+def calculator():
+    print('=== Simple Calculator ===')
+    num1 = float(input('Enter first number: '))
+    num2 = float(input('Enter second number: '))
+    
+    print(f'{num1} + {num2} = {num1 + num2}')
+    print(f'{num1} - {num2} = {num1 - num2}')
+    print(f'{num1} × {num2} = {num1 * num2}')
+    print(f'{num1} ÷ {num2} = {num1 / num2 if num2 != 0 else 'Error: Division by zero'}')
+
+# Uncomment to run:
+# calculator()
+
+# Another example: List operations
+fruits = ['apple', 'banana', 'cherry', 'date', 'elderberry']
+print(f'Original list: {fruits}')
+print(f'Sorted list: {sorted(fruits)}')
+print(f'First three items: {fruits[:3]}')
+
+# Loop example
+print('\nLooping through fruits:')
+for i, fruit in enumerate(fruits, 1):
+    print(f'{i}. {fruit.upper()}')"></textarea>
+            </div>
+
+            <div class="output-section">
+                <div class="output-header">
+                    <div class="output-title">
+                        <i class="fas fa-terminal"></i>
+                        Output
+                    </div>
+                    <button class="btn btn-clear" onclick="clearOutput()" style="padding: 8px 15px; font-size: 14px;">
+                        <i class="fas fa-broom"></i>
+                        Clear Output
+                    </button>
+                </div>
+                <textarea id="output" placeholder="Output will appear here...
+Type your Python code and click 'Run Python' to see the output here." readonly></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div>
+            <i class="fas fa-copyright"></i> CodeShalaByKMFL 2023 | Python Editor
+        </div>
+        <div class="stats">
+            <div class="stat-item" id="line-count">
+                <i class="fas fa-bars"></i>
+                Lines: 1
+            </div>
+            <div class="stat-item" id="char-count">
+                <i class="fas fa-font"></i>
+                Chars: 0
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-bolt"></i>
+                Status: Ready
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Initialize Brython when page loads
+window.addEventListener('load', function() {
+    // Load Brython
+    brython();
+    
+    // Initialize editor after Brython is loaded
+    setTimeout(initEditor, 100);
+});
+
+// Initialize Editor
+function initEditor() {
+    const editor = document.getElementById('editor');
+    const output = document.getElementById('output');
+    
+    if (!editor || !output) {
+        console.error('Editor elements not found');
+        return;
+    }
+    
+    // Update line and character count
+    function updateStats() {
+        const lines = editor.value.split('\n').length;
+        const chars = editor.value.length;
+        
+        const lineCountElement = document.getElementById('line-count');
+        const charCountElement = document.getElementById('char-count');
+        
+        if (lineCountElement) {
+            lineCountElement.innerHTML = 
+                `<i class="fas fa-bars"></i> Lines: ${lines}`;
+        }
+        
+        if (charCountElement) {
+            charCountElement.innerHTML = 
+                `<i class="fas fa-font"></i> Chars: ${chars}`;
+        }
+    }
+    
+    editor.addEventListener('input', updateStats);
+    
+    // Set initial output message
+    if (output) {
+        output.value = ">>> Python Editor initialized. Ready to run your code!\n";
+        output.value += ">>> Click 'Run Python' to execute your code.\n";
+        output.value += ">>> Use templates from the left panel for quick start.\n";
+        output.value += ">>> This output area is now larger for better visibility.\n\n";
+    }
+    
+    // Initial stats update
+    updateStats();
+}
+
+// Load Template Functions
+function loadTemplate(templateName) {
+    const editor = document.getElementById('editor');
+    if (!editor) return;
+    
+    const templates = {
+        'hello': `# Hello World Program
+print("Hello, World! from CodeShalaByKMFL")
+
+# Variables
+name = "Python Learner"
+age = 25
+height = 175.5
+
+print(f"Name: {name}")
+print(f"Age: {age}")
+print(f"Height: {height} cm")
+
+# List
+colors = ["red", "green", "blue", "yellow"]
+print(f"Favorite colors: {colors}")
+
+# Dictionary
+person = {
+    "name": "Alice",
+    "age": 30,
+    "city": "Mumbai"
+}
+print(f"Person details: {person}")`,
+
+        'calculator': `# Advanced Calculator
+class Calculator:
+    def __init__(self):
+        print("Calculator initialized")
+    
+    def add(self, a, b):
+        return a + b
+    
+    def subtract(self, a, b):
+        return a - b
+    
+    def multiply(self, a, b):
+        return a * b
+    
+    def divide(self, a, b):
+        if b == 0:
+            return "Error: Division by zero"
+        return a / b
+    
+    def power(self, a, b):
+        return a ** b
+    
+    def square_root(self, a):
+        if a < 0:
+            return "Error: Negative number"
+        return a ** 0.5
+
+# Create calculator instance
+calc = Calculator()
+
+# Test calculations
+print("=== Calculator Test ===")
+print(f"10 + 5 = {calc.add(10, 5)}")
+print(f"10 - 5 = {calc.subtract(10, 5)}")
+print(f"10 × 5 = {calc.multiply(10, 5)}")
+print(f"10 ÷ 5 = {calc.divide(10, 5)}")
+print(f"2 ^ 8 = {calc.power(2, 8)}")
+print(f"√144 = {calc.square_root(144)}")`,
+
+        'fibonacci': `# Fibonacci Series and Math Functions
+def fibonacci(n):
+    """Generate Fibonacci series up to n terms"""
+    series = [0, 1]
+    for i in range(2, n):
+        series.append(series[i-1] + series[i-2])
+    return series[:n]
+
+def is_prime(num):
+    """Check if a number is prime"""
+    if num < 2:
+        return False
+    for i in range(2, int(num**0.5) + 1):
+        if num % i == 0:
+            return False
+    return True
+
+def factorial(n):
+    """Calculate factorial of a number"""
+    if n == 0:
+        return 1
+    return n * factorial(n-1)
+
+print("=== Mathematical Functions ===")
+
+# Fibonacci
+n = 15
+fib_series = fibonacci(n)
+print(f"Fibonacci series (first {n} terms):")
+print(fib_series)
+
+# Prime numbers
+print(f"\\nPrime numbers in first 50 numbers:")
+primes = [i for i in range(2, 51) if is_prime(i)]
+print(primes)
+
+# Factorial
+print(f"\\nFactorials:")
+for i in range(1, 11):
+    print(f"{i}! = {factorial(i)}")
+
+# Statistics
+numbers = [23, 45, 67, 89, 12, 34, 56, 78, 90, 21]
+print(f"\\nStatistics for list: {numbers}")
+print(f"Sum: {sum(numbers)}")
+print(f"Average: {sum(numbers)/len(numbers):.2f}")
+print(f"Maximum: {max(numbers)}")
+print(f"Minimum: {min(numbers)}")`,
+
+        'sorting': `# Sorting Algorithms Comparison
+import time
+import random
+
+def bubble_sort(arr):
+    """Bubble Sort Algorithm"""
+    n = len(arr)
+    for i in range(n):
+        for j in range(0, n-i-1):
+            if arr[j] > arr[j+1]:
+                arr[j], arr[j+1] = arr[j+1], arr[j]
+    return arr
+
+def selection_sort(arr):
+    """Selection Sort Algorithm"""
+    n = len(arr)
+    for i in range(n):
+        min_idx = i
+        for j in range(i+1, n):
+            if arr[j] < arr[min_idx]:
+                min_idx = j
+        arr[i], arr[min_idx] = arr[min_idx], arr[i]
+    return arr
+
+def quick_sort(arr):
+    """Quick Sort Algorithm"""
+    if len(arr) <= 1:
+        return arr
+    pivot = arr[len(arr) // 2]
+    left = [x for x in arr if x < pivot]
+    middle = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+    return quick_sort(left) + middle + quick_sort(right)
+
+# Generate random numbers
+print("=== Sorting Algorithms Comparison ===")
+data = [random.randint(1, 1000) for _ in range(100)]
+print(f"Original data (first 20): {data[:20]}...")
+
+# Test Bubble Sort
+start = time.time()
+bubble_sorted = bubble_sort(data.copy())
+bubble_time = time.time() - start
+
+# Test Selection Sort
+start = time.time()
+selection_sorted = selection_sort(data.copy())
+selection_time = time.time() - start
+
+# Test Quick Sort
+start = time.time()
+quick_sorted = quick_sort(data.copy())
+quick_time = time.time() - start
+
+# Test Built-in sort
+start = time.time()
+builtin_sorted = sorted(data.copy())
+builtin_time = time.time() - start
+
+print(f"\\nBubble Sort Time: {bubble_time:.6f} seconds")
+print(f"Selection Sort Time: {selection_time:.6f} seconds")
+print(f"Quick Sort Time: {quick_time:.6f} seconds")
+print(f"Built-in Sort Time: {builtin_time:.6f} seconds")
+
+print(f"\\nAll sorts produce same result: {bubble_sorted == selection_sorted == quick_sorted == builtin_sorted}")`,
+
+        'graphics': `# Data Visualization with ASCII Art
+import math
+
+def plot_sin_wave():
+    """Plot sine wave using ASCII characters"""
+    print("Sine Wave Visualization:")
+    for i in range(0, 360, 15):
+        radians = math.radians(i)
+        sin_val = math.sin(radians)
+        spaces = int((sin_val + 1) * 20)
+        print(f"{i:3}° {' ' * spaces}*")
+    
+    print("\\n" + "-" * 50)
+
+def plot_cos_wave():
+    """Plot cosine wave using ASCII characters"""
+    print("Cosine Wave Visualization:")
+    for i in range(0, 360, 15):
+        radians = math.radians(i)
+        cos_val = math.cos(radians)
+        spaces = int((cos_val + 1) * 20)
+        print(f"{i:3}° {' ' * spaces}*")
+    
+    print("\\n" + "-" * 50)
+
+def bar_chart(data, labels):
+    """Create ASCII bar chart"""
+    print("Bar Chart:")
+    max_val = max(data)
+    scale = 20 / max_val
+    
+    for label, value in zip(labels, data):
+        bar_length = int(value * scale)
+        bar = '█' * bar_length
+        print(f"{label:10} | {bar} {value}")
+
+# Plot waves
+plot_sin_wave()
+plot_cos_wave()
+
+# Create bar chart
+sales_data = [120, 85, 150, 200, 95]
+months = ['Jan', 'Feb', 'Mar', 'Apr', 'May']
+bar_chart(sales_data, months)
+
+# Additional mathematical plots
+print("\\n" + "=" * 50)
+print("Additional Mathematical Functions:")
+
+# Plot parabola
+print("\\nParabola (y = x^2):")
+for x in range(-10, 11, 2):
+    y = x ** 2
+    spaces = int(y / 10)
+    print(f"x={x:3}, y={y:3} {' ' * spaces}*")`
+    };
+    
+    if (templates[templateName]) {
+        editor.value = templates[templateName];
+        updateStats(); // Update stats
+        
+        const output = document.getElementById('output');
+        if (output) {
+            output.value = `>>> Loaded "${templateName}" template\\n>>> Click 'Run Python' to execute\\n`;
+        }
+    }
+}
+
+// Run Python Code
+function runPython() {
+    const editor = document.getElementById('editor');
+    const output = document.getElementById('output');
+    
+    if (!editor || !output) {
+        alert('Editor or output element not found!');
+        return;
+    }
+    
+    const code = editor.value;
+    
+    // Clear and prepare output
+    output.value = ">>> Running Python Code...\n" + "=".repeat(50) + "\n\n";
+    
+    try {
+        // Check if Brython is loaded
+        if (!window.__BRYTHON__) {
+            output.value += "Error: Brython not loaded yet. Please wait...\n";
+            return;
+        }
+        
+        // Set up Brython output redirection
+        window.__BRYTHON__.stdout = {
+            write: function(data) { 
+                output.value += data;
+                output.scrollTop = output.scrollHeight;
+            },
+            flush: function() {}
+        };
+        
+        // Execute Python code
+        const jsCode = __BRYTHON__.python_to_js(code);
+        eval(jsCode);
+        
+        // Success message
+        output.value += "\n" + "=".repeat(50) + "\n>>> Code executed successfully!";
+    } catch(err) {
+        output.value += "\n" + "=".repeat(50) + "\n>>> Error: " + err;
+    }
+}
+
+// Clear Editor
+function clearEditor() {
+    if (confirm("Clear the editor? This cannot be undone.")) {
+        const editor = document.getElementById('editor');
+        if (editor) {
+            editor.value = "";
+            updateStats();
+        }
+        
+        const output = document.getElementById('output');
+        if (output) {
+            output.value = ">>> Editor cleared. Ready for new code.\n";
+        }
+    }
+}
+
+// Clear Output
+function clearOutput() {
+    const output = document.getElementById('output');
+    if (output) {
+        output.value = "";
+    }
+}
+
+// Save Code
+function saveCode() {
+    const editor = document.getElementById('editor');
+    if (!editor) return;
+    
+    const code = editor.value;
+    const filename = `python_code_${Date.now()}.py`;
+    
+    // Create blob and download
+    const blob = new Blob([code], { type: 'text/x-python' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    // Show notification in output
+    const output = document.getElementById('output');
+    if (output) {
+        output.value = `>>> File saved as: ${filename}\n`;
+        output.value += `>>> Lines: ${code.split('\n').length}\n`;
+        output.value += `>>> Characters: ${code.length}\n`;
+    }
+}
+
+// Helper function to update stats
+function updateStats() {
+    const editor = document.getElementById('editor');
+    if (!editor) return;
+    
+    const lines = editor.value.split('\n').length;
+    const chars = editor.value.length;
+    
+    const lineCountElement = document.getElementById('line-count');
+    const charCountElement = document.getElementById('char-count');
+    
+    if (lineCountElement) {
+        lineCountElement.innerHTML = 
+            `<i class="fas fa-bars"></i> Lines: ${lines}`;
+    }
+    
+    if (charCountElement) {
+        charCountElement.innerHTML = 
+            `<i class="fas fa-font"></i> Chars: ${chars}`;
+    }
+}
+</script>
+</body>
+</html>
